@@ -2,6 +2,7 @@ package com.linkshortener.core.service;
 
 import com.linkshortener.core.model.Link;
 import com.linkshortener.core.model.User;
+import com.linkshortener.core.notification.NotificationService;
 import com.linkshortener.core.repository.LinkRepository;
 import com.linkshortener.core.repository.UserRepository;
 import com.linkshortener.core.service.exception.ClickLimitExceededException;
@@ -23,6 +24,7 @@ public final class LinkService {
     private final LinkRepository linkRepository;
     private final UserRepository userRepository;
     private final ShortCodeGenerator codeGenerator;
+    private final NotificationService notificationService;
     private final Duration linkTtl;
     private final int defaultMaxClicks;
     private final Clock clock;
@@ -30,12 +32,14 @@ public final class LinkService {
     public LinkService(LinkRepository linkRepository,
                        UserRepository userRepository,
                        ShortCodeGenerator codeGenerator,
+                       NotificationService notificationService,
                        Duration linkTtl,
                        int defaultMaxClicks,
                        Clock clock) {
         this.linkRepository = Objects.requireNonNull(linkRepository);
         this.userRepository = Objects.requireNonNull(userRepository);
         this.codeGenerator = Objects.requireNonNull(codeGenerator);
+        this.notificationService = Objects.requireNonNull(notificationService);
         this.linkTtl = Objects.requireNonNull(linkTtl);
         this.defaultMaxClicks = defaultMaxClicks;
         this.clock = Objects.requireNonNull(clock);
@@ -59,12 +63,17 @@ public final class LinkService {
         synchronized (link) {
             Instant now = clock.instant();
             if (link.isExpired(now)) {
+                notificationService.notifyLinkExpired(link);
                 throw new LinkExpiredException(code);
             }
             if (!link.hasClicksLeft()) {
+                notificationService.notifyClickLimitExceeded(link);
                 throw new ClickLimitExceededException(code);
             }
             link.registerClick();
+            if (!link.hasClicksLeft()) {
+                notificationService.notifyClickLimitExhausted(link);
+            }
             return link.originalUrl();
         }
     }
