@@ -9,6 +9,7 @@ import com.linkshortener.core.service.exception.ClickLimitExceededException;
 import com.linkshortener.core.service.exception.LinkExpiredException;
 import com.linkshortener.core.service.exception.LinkNotFoundException;
 import com.linkshortener.core.service.exception.NotLinkOwnerException;
+import com.linkshortener.core.validation.UrlValidator;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -46,14 +47,15 @@ public final class LinkService {
     }
 
     public CreateLinkResult createLink(UUID userId, String originalUrl, Integer maxClicks) {
-        if (originalUrl == null || originalUrl.isBlank()) {
-            throw new IllegalArgumentException("URL не должен быть пустым");
+        String normalizedUrl = UrlValidator.normalize(originalUrl);
+        if (maxClicks != null && maxClicks <= 0) {
+            throw new IllegalArgumentException("Лимит переходов должен быть положительным: " + maxClicks);
         }
         User user = resolveUser(userId);
         int limit = maxClicks != null ? maxClicks : defaultMaxClicks;
-        String code = generateUniqueCode(user.id(), originalUrl);
+        String code = generateUniqueCode(user.id(), normalizedUrl);
         Instant now = clock.instant();
-        Link link = new Link(code, originalUrl, user.id(), limit, now, now.plus(linkTtl));
+        Link link = new Link(code, normalizedUrl, user.id(), limit, now, now.plus(linkTtl));
         linkRepository.save(link);
         return new CreateLinkResult(user, link, userId == null);
     }
