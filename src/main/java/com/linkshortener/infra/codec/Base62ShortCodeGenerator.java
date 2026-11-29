@@ -1,7 +1,6 @@
 package com.linkshortener.infra.codec;
 
 import com.linkshortener.core.service.ShortCodeGenerator;
-
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -18,7 +17,8 @@ public final class Base62ShortCodeGenerator implements ShortCodeGenerator {
 
     public Base62ShortCodeGenerator(int codeLength) {
         if (codeLength <= 0) {
-            throw new IllegalArgumentException("Длина кода должна быть положительной: " + codeLength);
+            throw new IllegalArgumentException(
+                    "Длина кода должна быть положительной: " + codeLength);
         }
         this.codeLength = codeLength;
     }

@@ -1,6 +1,15 @@
 plugins {
     id 'java'
     id 'application'
+    id 'com.diffplug.spotless' version '7.0.2'
+}
+
+spotless {
+    java {
+        googleJavaFormat('1.24.0').aosp()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
 }
 
 group = 'com.linkshortener'

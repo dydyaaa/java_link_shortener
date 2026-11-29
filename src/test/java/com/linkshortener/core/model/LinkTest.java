@@ -1,23 +1,27 @@
 package com.linkshortener.core.model;
 
-import org.junit.jupiter.api.Test;
-
-import java.time.Duration;
-import java.time.Instant;
-import java.util.UUID;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
 
 class LinkTest {
 
     private static final Instant NOW = Instant.parse("2026-11-30T00:00:00Z");
 
     private Link linkWithLimit(int maxClicks) {
-        return new Link("abc123", "https://example.com", UUID.randomUUID(),
-                maxClicks, NOW, NOW.plus(Duration.ofHours(24)));
+        return new Link(
+                "abc123",
+                "https://example.com",
+                UUID.randomUUID(),
+                maxClicks,
+                NOW,
+                NOW.plus(Duration.ofHours(24)));
     }
 
     @Test
@@ -57,16 +61,29 @@ class LinkTest {
     @Test
     void isOwnedByChecksOwner() {
         UUID owner = UUID.randomUUID();
-        Link link = new Link("abc123", "https://example.com", owner,
-                5, NOW, NOW.plus(Duration.ofHours(1)));
+        Link link =
+                new Link(
+                        "abc123",
+                        "https://example.com",
+                        owner,
+                        5,
+                        NOW,
+                        NOW.plus(Duration.ofHours(1)));
         assertTrue(link.isOwnedBy(owner));
         assertFalse(link.isOwnedBy(UUID.randomUUID()));
     }
 
     @Test
     void constructorRejectsInvalidLifetime() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new Link("abc123", "https://example.com", UUID.randomUUID(),
-                        5, NOW, NOW.minus(Duration.ofHours(1))));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        new Link(
+                                "abc123",
+                                "https://example.com",
+                                UUID.randomUUID(),
+                                5,
+                                NOW,
+                                NOW.minus(Duration.ofHours(1))));
     }
 }

@@ -2,7 +2,6 @@ package com.linkshortener.infra.cleanup;
 
 import com.linkshortener.core.model.Link;
 import com.linkshortener.core.service.LinkService;
-
 import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
@@ -18,20 +17,26 @@ public final class LinkCleanupScheduler implements AutoCloseable {
     private final Consumer<Link> onLinkRemoved;
     private final ScheduledExecutorService executor;
 
-    public LinkCleanupScheduler(LinkService linkService, Duration interval, Consumer<Link> onLinkRemoved) {
+    public LinkCleanupScheduler(
+            LinkService linkService, Duration interval, Consumer<Link> onLinkRemoved) {
         this.linkService = Objects.requireNonNull(linkService);
         this.interval = Objects.requireNonNull(interval);
         this.onLinkRemoved = Objects.requireNonNull(onLinkRemoved);
-        this.executor = Executors.newSingleThreadScheduledExecutor(runnable -> {
-            Thread thread = new Thread(runnable, "link-cleanup");
-            thread.setDaemon(true);
-            return thread;
-        });
+        this.executor =
+                Executors.newSingleThreadScheduledExecutor(
+                        runnable -> {
+                            Thread thread = new Thread(runnable, "link-cleanup");
+                            thread.setDaemon(true);
+                            return thread;
+                        });
     }
 
     public void start() {
-        executor.scheduleWithFixedDelay(this::cleanupSafely,
-                interval.toMillis(), interval.toMillis(), TimeUnit.MILLISECONDS);
+        executor.scheduleWithFixedDelay(
+                this::cleanupSafely,
+                interval.toMillis(),
+                interval.toMillis(),
+                TimeUnit.MILLISECONDS);
     }
 
     private void cleanupSafely() {

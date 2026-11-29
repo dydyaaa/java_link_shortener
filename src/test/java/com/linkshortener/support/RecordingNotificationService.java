@@ -2,7 +2,6 @@ package com.linkshortener.support;
 
 import com.linkshortener.core.model.Link;
 import com.linkshortener.core.notification.NotificationService;
-
 import java.util.ArrayList;
 import java.util.List;
 

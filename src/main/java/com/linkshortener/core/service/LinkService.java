@@ -10,7 +10,6 @@ import com.linkshortener.core.service.exception.LinkExpiredException;
 import com.linkshortener.core.service.exception.LinkNotFoundException;
 import com.linkshortener.core.service.exception.NotLinkOwnerException;
 import com.linkshortener.core.validation.UrlValidator;
-
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -30,13 +29,14 @@ public final class LinkService {
     private final int defaultMaxClicks;
     private final Clock clock;
 
-    public LinkService(LinkRepository linkRepository,
-                       UserRepository userRepository,
-                       ShortCodeGenerator codeGenerator,
-                       NotificationService notificationService,
-                       Duration linkTtl,
-                       int defaultMaxClicks,
-                       Clock clock) {
+    public LinkService(
+            LinkRepository linkRepository,
+            UserRepository userRepository,
+            ShortCodeGenerator codeGenerator,
+            NotificationService notificationService,
+            Duration linkTtl,
+            int defaultMaxClicks,
+            Clock clock) {
         this.linkRepository = Objects.requireNonNull(linkRepository);
         this.userRepository = Objects.requireNonNull(userRepository);
         this.codeGenerator = Objects.requireNonNull(codeGenerator);
@@ -49,7 +49,8 @@ public final class LinkService {
     public CreateLinkResult createLink(UUID userId, String originalUrl, Integer maxClicks) {
         String normalizedUrl = UrlValidator.normalize(originalUrl);
         if (maxClicks != null && maxClicks <= 0) {
-            throw new IllegalArgumentException("Лимит переходов должен быть положительным: " + maxClicks);
+            throw new IllegalArgumentException(
+                    "Лимит переходов должен быть положительным: " + maxClicks);
         }
         User user = resolveUser(userId);
         int limit = maxClicks != null ? maxClicks : defaultMaxClicks;
@@ -96,27 +97,27 @@ public final class LinkService {
     }
 
     public Link getLink(String code) {
-        return linkRepository.findByCode(code)
-                .orElseThrow(() -> new LinkNotFoundException(code));
+        return linkRepository.findByCode(code).orElseThrow(() -> new LinkNotFoundException(code));
     }
 
     public List<Link> removeExpiredLinks() {
         Instant now = clock.instant();
-        List<Link> expired = linkRepository.findAll().stream()
-                .filter(link -> link.isExpired(now))
-                .toList();
+        List<Link> expired =
+                linkRepository.findAll().stream().filter(link -> link.isExpired(now)).toList();
         expired.forEach(link -> linkRepository.deleteByCode(link.code()));
         return expired;
     }
 
     private User resolveUser(UUID userId) {
         if (userId != null) {
-            return userRepository.findById(userId)
-                    .orElseGet(() -> {
-                        User user = new User(userId, clock.instant());
-                        userRepository.save(user);
-                        return user;
-                    });
+            return userRepository
+                    .findById(userId)
+                    .orElseGet(
+                            () -> {
+                                User user = new User(userId, clock.instant());
+                                userRepository.save(user);
+                                return user;
+                            });
         }
         User user = User.create(clock.instant());
         userRepository.save(user);
@@ -138,7 +139,9 @@ public final class LinkService {
                 return code;
             }
         }
-        throw new IllegalStateException("Не удалось сгенерировать уникальный код за "
-                + MAX_GENERATION_ATTEMPTS + " попыток");
+        throw new IllegalStateException(
+                "Не удалось сгенерировать уникальный код за "
+                        + MAX_GENERATION_ATTEMPTS
+                        + " попыток");
     }
 }

@@ -1,5 +1,11 @@
 package com.linkshortener.core.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.linkshortener.core.model.Link;
 import com.linkshortener.core.service.exception.ClickLimitExceededException;
 import com.linkshortener.core.service.exception.LinkExpiredException;
@@ -10,19 +16,12 @@ import com.linkshortener.infra.storage.InMemoryLinkRepository;
 import com.linkshortener.infra.storage.InMemoryUserRepository;
 import com.linkshortener.support.MutableClock;
 import com.linkshortener.support.RecordingNotificationService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class LinkServiceTest {
 
@@ -41,8 +40,14 @@ class LinkServiceTest {
     }
 
     private LinkService newService(ShortCodeGenerator generator) {
-        return new LinkService(new InMemoryLinkRepository(), new InMemoryUserRepository(),
-                generator, notifications, TTL, 10, clock);
+        return new LinkService(
+                new InMemoryLinkRepository(),
+                new InMemoryUserRepository(),
+                generator,
+                notifications,
+                TTL,
+                10,
+                clock);
     }
 
     @Test
@@ -137,7 +142,8 @@ class LinkServiceTest {
     void updateMaxClicksForbiddenForStranger() {
         CreateLinkResult result = service.createLink(null, "https://example.com", 5);
         UUID stranger = UUID.randomUUID();
-        assertThrows(NotLinkOwnerException.class,
+        assertThrows(
+                NotLinkOwnerException.class,
                 () -> service.updateMaxClicks(stranger, result.link().code(), 20));
     }
 
@@ -145,7 +151,8 @@ class LinkServiceTest {
     void deleteLinkForbiddenForStranger() {
         CreateLinkResult result = service.createLink(null, "https://example.com", 5);
         UUID stranger = UUID.randomUUID();
-        assertThrows(NotLinkOwnerException.class,
+        assertThrows(
+                NotLinkOwnerException.class,
                 () -> service.deleteLink(stranger, result.link().code()));
     }
 
@@ -163,9 +170,11 @@ class LinkServiceTest {
 
     @Test
     void rejectsInvalidUrlAndLimit() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> service.createLink(null, "ftp://example.com", null));
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> service.createLink(null, "https://example.com", 0));
     }
 }

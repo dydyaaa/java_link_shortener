@@ -23,11 +23,12 @@ public final class AppConfig {
     private final String baseUrl;
     private final Duration cleanupInterval;
 
-    private AppConfig(Duration linkTtl,
-                      int defaultMaxClicks,
-                      int codeLength,
-                      String baseUrl,
-                      Duration cleanupInterval) {
+    private AppConfig(
+            Duration linkTtl,
+            int defaultMaxClicks,
+            int codeLength,
+            String baseUrl,
+            Duration cleanupInterval) {
         this.linkTtl = linkTtl;
         this.defaultMaxClicks = defaultMaxClicks;
         this.codeLength = codeLength;
@@ -45,32 +46,47 @@ public final class AppConfig {
             try (Reader reader = Files.newBufferedReader(path)) {
                 props.load(reader);
             } catch (IOException e) {
-                warn("Не удалось прочитать " + path + ": " + e.getMessage()
-                        + ". Используются значения по умолчанию.");
+                warn(
+                        "Не удалось прочитать "
+                                + path
+                                + ": "
+                                + e.getMessage()
+                                + ". Используются значения по умолчанию.");
             }
         }
         return from(props);
     }
 
     static AppConfig from(Properties props) {
-        Duration ttl = Duration.ofHours(
-                parsePositiveLong(props, "link.ttl.hours", DEFAULT_TTL.toHours()));
+        Duration ttl =
+                Duration.ofHours(parsePositiveLong(props, "link.ttl.hours", DEFAULT_TTL.toHours()));
         int maxClicks = parsePositiveInt(props, "link.default.max.clicks", DEFAULT_MAX_CLICKS);
         int codeLength = parsePositiveInt(props, "link.code.length", DEFAULT_CODE_LENGTH);
         String baseUrl = props.getProperty("shortener.base.url", DEFAULT_BASE_URL).trim();
         if (baseUrl.isEmpty()) {
-            warn("Параметр shortener.base.url пуст, используется значение по умолчанию: " + DEFAULT_BASE_URL);
+            warn(
+                    "Параметр shortener.base.url пуст, используется значение по умолчанию: "
+                            + DEFAULT_BASE_URL);
             baseUrl = DEFAULT_BASE_URL;
         }
-        Duration cleanupInterval = Duration.ofSeconds(
-                parsePositiveLong(props, "cleanup.interval.seconds", DEFAULT_CLEANUP_INTERVAL.toSeconds()));
+        Duration cleanupInterval =
+                Duration.ofSeconds(
+                        parsePositiveLong(
+                                props,
+                                "cleanup.interval.seconds",
+                                DEFAULT_CLEANUP_INTERVAL.toSeconds()));
         return new AppConfig(ttl, maxClicks, codeLength, baseUrl, cleanupInterval);
     }
 
     private static int parsePositiveInt(Properties props, String key, int defaultValue) {
         long value = parsePositiveLong(props, key, defaultValue);
         if (value > Integer.MAX_VALUE) {
-            warn(key + " слишком велик (" + value + "), используется значение по умолчанию: " + defaultValue);
+            warn(
+                    key
+                            + " слишком велик ("
+                            + value
+                            + "), используется значение по умолчанию: "
+                            + defaultValue);
             return defaultValue;
         }
         return (int) value;
@@ -88,8 +104,12 @@ public final class AppConfig {
             }
             return value;
         } catch (NumberFormatException e) {
-            warn(key + " имеет некорректное значение '" + raw.trim()
-                    + "', используется значение по умолчанию: " + defaultValue);
+            warn(
+                    key
+                            + " имеет некорректное значение '"
+                            + raw.trim()
+                            + "', используется значение по умолчанию: "
+                            + defaultValue);
             return defaultValue;
         }
     }
@@ -120,10 +140,17 @@ public final class AppConfig {
 
     @Override
     public String toString() {
-        return "AppConfig{ttl=" + linkTtl
-                + ", defaultMaxClicks=" + defaultMaxClicks
-                + ", codeLength=" + codeLength
-                + ", baseUrl='" + baseUrl + "'"
-                + ", cleanupInterval=" + cleanupInterval + '}';
+        return "AppConfig{ttl="
+                + linkTtl
+                + ", defaultMaxClicks="
+                + defaultMaxClicks
+                + ", codeLength="
+                + codeLength
+                + ", baseUrl='"
+                + baseUrl
+                + "'"
+                + ", cleanupInterval="
+                + cleanupInterval
+                + '}';
     }
 }

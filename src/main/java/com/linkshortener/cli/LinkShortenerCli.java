@@ -5,7 +5,6 @@ import com.linkshortener.core.service.CreateLinkResult;
 import com.linkshortener.core.service.LinkService;
 import com.linkshortener.core.service.exception.LinkServiceException;
 import com.linkshortener.infra.storage.FileSessionStore;
-
 import java.awt.Desktop;
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -33,12 +32,13 @@ public final class LinkShortenerCli {
 
     private UUID userId;
 
-    public LinkShortenerCli(LinkService linkService,
-                            String baseUrl,
-                            FileSessionStore sessionStore,
-                            InputStream in,
-                            PrintStream out,
-                            Clock clock) {
+    public LinkShortenerCli(
+            LinkService linkService,
+            String baseUrl,
+            FileSessionStore sessionStore,
+            InputStream in,
+            PrintStream out,
+            Clock clock) {
         this.linkService = linkService;
         this.baseUrl = baseUrl;
         this.sessionStore = sessionStore;
@@ -84,7 +84,11 @@ public final class LinkShortenerCli {
                 case "exit" -> {
                     return false;
                 }
-                default -> out.println("Неизвестная команда: " + command + ". Введите help для списка команд.");
+                default ->
+                        out.println(
+                                "Неизвестная команда: "
+                                        + command
+                                        + ". Введите help для списка команд.");
             }
         } catch (LinkServiceException | IllegalArgumentException e) {
             out.println("Ошибка: " + e.getMessage());
@@ -137,11 +141,20 @@ public final class LinkShortenerCli {
         }
         out.println("Ваши ссылки (UUID: " + userId + "):");
         for (Link link : links) {
-            out.println("  " + baseUrl + link.code()
-                    + " -> " + link.originalUrl()
-                    + " | переходы: " + link.clickCount() + "/" + link.maxClicks()
-                    + " | до: " + TIME_FORMAT.format(link.expiresAt())
-                    + " | " + statusOf(link));
+            out.println(
+                    "  "
+                            + baseUrl
+                            + link.code()
+                            + " -> "
+                            + link.originalUrl()
+                            + " | переходы: "
+                            + link.clickCount()
+                            + "/"
+                            + link.maxClicks()
+                            + " | до: "
+                            + TIME_FORMAT.format(link.expiresAt())
+                            + " | "
+                            + statusOf(link));
         }
     }
 
@@ -157,8 +170,15 @@ public final class LinkShortenerCli {
         String code = extractCode(parts[1]);
         int newMaxClicks = parsePositiveInt(parts[2], "новый лимит");
         Link link = linkService.updateMaxClicks(userId, code, newMaxClicks);
-        out.println("Лимит обновлён: " + baseUrl + link.code()
-                + " -> " + link.clickCount() + "/" + link.maxClicks() + " переходов");
+        out.println(
+                "Лимит обновлён: "
+                        + baseUrl
+                        + link.code()
+                        + " -> "
+                        + link.clickCount()
+                        + "/"
+                        + link.maxClicks()
+                        + " переходов");
     }
 
     private void handleDelete(String[] parts) {
@@ -198,20 +218,26 @@ public final class LinkShortenerCli {
             }
             return value;
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(name + " должен быть целым числом, получено: '" + raw + "'");
+            throw new IllegalArgumentException(
+                    name + " должен быть целым числом, получено: '" + raw + "'");
         }
     }
 
     private void openInBrowser(String url) {
         try {
-            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+            if (Desktop.isDesktopSupported()
+                    && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
                 Desktop.getDesktop().browse(new URI(url));
                 out.println("Открываю в браузере: " + url);
             } else {
                 out.println("Браузер недоступен в этой среде. Откройте вручную: " + url);
             }
         } catch (Exception e) {
-            out.println("Не удалось открыть браузер (" + e.getMessage() + "). Откройте вручную: " + url);
+            out.println(
+                    "Не удалось открыть браузер ("
+                            + e.getMessage()
+                            + "). Откройте вручную: "
+                            + url);
         }
     }
 
@@ -226,7 +252,8 @@ public final class LinkShortenerCli {
     }
 
     private void printHelp() {
-        out.println("""
+        out.println(
+                """
                 Команды:
                   create <url> [лимит]   — сократить ссылку (лимит переходов необязателен)
                   open <код|ссылка>      — перейти по короткой ссылке (откроется браузер)

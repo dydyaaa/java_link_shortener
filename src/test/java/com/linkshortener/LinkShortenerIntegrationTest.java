@@ -1,5 +1,10 @@
 package com.linkshortener;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.linkshortener.core.service.CreateLinkResult;
 import com.linkshortener.core.service.LinkService;
 import com.linkshortener.core.service.exception.ClickLimitExceededException;
@@ -11,17 +16,11 @@ import com.linkshortener.infra.storage.InMemoryLinkRepository;
 import com.linkshortener.infra.storage.InMemoryUserRepository;
 import com.linkshortener.support.MutableClock;
 import com.linkshortener.support.RecordingNotificationService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class LinkShortenerIntegrationTest {
 
@@ -37,8 +36,15 @@ class LinkShortenerIntegrationTest {
     void setUp() {
         clock = new MutableClock(START);
         notifications = new RecordingNotificationService();
-        service = new LinkService(new InMemoryLinkRepository(), new InMemoryUserRepository(),
-                new Base62ShortCodeGenerator(6), notifications, TTL, 10, clock);
+        service =
+                new LinkService(
+                        new InMemoryLinkRepository(),
+                        new InMemoryUserRepository(),
+                        new Base62ShortCodeGenerator(6),
+                        notifications,
+                        TTL,
+                        10,
+                        clock);
     }
 
     @Test
@@ -86,10 +92,11 @@ class LinkShortenerIntegrationTest {
         CreateLinkResult stranger = service.createLink(null, SHARED_URL, 5);
         String code = owner.link().code();
 
-        assertThrows(NotLinkOwnerException.class,
+        assertThrows(
+                NotLinkOwnerException.class,
                 () -> service.updateMaxClicks(stranger.user().id(), code, 100));
-        assertThrows(NotLinkOwnerException.class,
-                () -> service.deleteLink(stranger.user().id(), code));
+        assertThrows(
+                NotLinkOwnerException.class, () -> service.deleteLink(stranger.user().id(), code));
 
         service.updateMaxClicks(owner.user().id(), code, 100);
         assertEquals(100, service.getLink(code).maxClicks());
@@ -109,15 +116,23 @@ class LinkShortenerIntegrationTest {
 
     @Test
     void scenarioCleanupSchedulerRemovesExpiredLinksInBackground() throws Exception {
-        LinkService realClockService = new LinkService(
-                new InMemoryLinkRepository(), new InMemoryUserRepository(),
-                new Base62ShortCodeGenerator(6), notifications,
-                Duration.ofMillis(150), 10, java.time.Clock.systemUTC());
+        LinkService realClockService =
+                new LinkService(
+                        new InMemoryLinkRepository(),
+                        new InMemoryUserRepository(),
+                        new Base62ShortCodeGenerator(6),
+                        notifications,
+                        Duration.ofMillis(150),
+                        10,
+                        java.time.Clock.systemUTC());
         CreateLinkResult result = realClockService.createLink(null, SHARED_URL, null);
         String code = result.link().code();
 
-        try (LinkCleanupScheduler scheduler = new LinkCleanupScheduler(
-                realClockService, Duration.ofMillis(50), notifications::notifyLinkRemovedByTtl)) {
+        try (LinkCleanupScheduler scheduler =
+                new LinkCleanupScheduler(
+                        realClockService,
+                        Duration.ofMillis(50),
+                        notifications::notifyLinkRemovedByTtl)) {
             scheduler.start();
             Thread.sleep(600);
         }

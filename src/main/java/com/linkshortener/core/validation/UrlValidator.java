@@ -5,8 +5,7 @@ import java.net.URISyntaxException;
 
 public final class UrlValidator {
 
-    private UrlValidator() {
-    }
+    private UrlValidator() {}
 
     public static String normalize(String raw) {
         if (raw == null || raw.isBlank()) {
@@ -24,7 +23,8 @@ public final class UrlValidator {
         }
         String scheme = uri.getScheme();
         if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
-            throw new IllegalArgumentException("Поддерживаются только http/https URL: '" + raw + "'");
+            throw new IllegalArgumentException(
+                    "Поддерживаются только http/https URL: '" + raw + "'");
         }
         if (uri.getHost() == null || uri.getHost().isBlank()) {
             throw new IllegalArgumentException("В URL отсутствует хост: '" + raw + "'");

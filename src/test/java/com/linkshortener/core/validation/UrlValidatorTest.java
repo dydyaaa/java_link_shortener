@@ -1,9 +1,9 @@
 package com.linkshortener.core.validation;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
 
 class UrlValidatorTest {
 
@@ -30,7 +30,8 @@ class UrlValidatorTest {
 
     @Test
     void rejectsNonHttpSchemes() {
-        assertThrows(IllegalArgumentException.class, () -> UrlValidator.normalize("ftp://example.com"));
+        assertThrows(
+                IllegalArgumentException.class, () -> UrlValidator.normalize("ftp://example.com"));
     }
 
     @Test
@@ -40,6 +41,8 @@ class UrlValidatorTest {
 
     @Test
     void rejectsMalformedUrl() {
-        assertThrows(IllegalArgumentException.class, () -> UrlValidator.normalize("https://exa mple.com"));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> UrlValidator.normalize("https://exa mple.com"));
     }
 }

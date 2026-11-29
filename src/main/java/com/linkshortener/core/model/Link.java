@@ -15,12 +15,13 @@ public final class Link {
     private int maxClicks;
     private int clickCount;
 
-    public Link(String code,
-                String originalUrl,
-                UUID ownerId,
-                int maxClicks,
-                Instant createdAt,
-                Instant expiresAt) {
+    public Link(
+            String code,
+            String originalUrl,
+            UUID ownerId,
+            int maxClicks,
+            Instant createdAt,
+            Instant expiresAt) {
         this.code = Objects.requireNonNull(code, "code");
         this.originalUrl = Objects.requireNonNull(originalUrl, "originalUrl");
         this.ownerId = Objects.requireNonNull(ownerId, "ownerId");
@@ -28,7 +29,8 @@ public final class Link {
         this.expiresAt = Objects.requireNonNull(expiresAt, "expiresAt");
         setMaxClicks(maxClicks);
         if (!expiresAt.isAfter(createdAt)) {
-            throw new IllegalArgumentException("Срок жизни ссылки должен быть позже момента создания");
+            throw new IllegalArgumentException(
+                    "Срок жизни ссылки должен быть позже момента создания");
         }
     }
 
@@ -62,7 +64,8 @@ public final class Link {
 
     public void setMaxClicks(int maxClicks) {
         if (maxClicks <= 0) {
-            throw new IllegalArgumentException("Лимит переходов должен быть положительным: " + maxClicks);
+            throw new IllegalArgumentException(
+                    "Лимит переходов должен быть положительным: " + maxClicks);
         }
         this.maxClicks = maxClicks;
     }
@@ -92,7 +95,16 @@ public final class Link {
 
     @Override
     public String toString() {
-        return "Link{code='" + code + "', url='" + originalUrl + "', clicks=" + clickCount
-                + "/" + maxClicks + ", expiresAt=" + expiresAt + '}';
+        return "Link{code='"
+                + code
+                + "', url='"
+                + originalUrl
+                + "', clicks="
+                + clickCount
+                + "/"
+                + maxClicks
+                + ", expiresAt="
+                + expiresAt
+                + '}';
     }
 }

@@ -1,7 +1,6 @@
 package com.linkshortener.core.repository;
 
 import com.linkshortener.core.model.Link;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

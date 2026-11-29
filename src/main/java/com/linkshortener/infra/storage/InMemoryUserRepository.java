@@ -2,7 +2,6 @@ package com.linkshortener.infra.storage;
 
 import com.linkshortener.core.model.User;
 import com.linkshortener.core.repository.UserRepository;
-
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;

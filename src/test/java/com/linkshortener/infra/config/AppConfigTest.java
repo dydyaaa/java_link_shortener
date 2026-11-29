@@ -1,18 +1,16 @@
 package com.linkshortener.infra.config;
 
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class AppConfigTest {
 
-    @TempDir
-    Path tempDir;
+    @TempDir Path tempDir;
 
     @Test
     void usesDefaultsWhenFileMissing() {
@@ -27,7 +25,9 @@ class AppConfigTest {
     @Test
     void readsValuesFromFile() throws Exception {
         Path file = tempDir.resolve("config.properties");
-        Files.writeString(file, """
+        Files.writeString(
+                file,
+                """
                 link.ttl.hours=1
                 link.default.max.clicks=5
                 link.code.length=8
@@ -45,7 +45,9 @@ class AppConfigTest {
     @Test
     void fallsBackToDefaultsOnInvalidValues() throws Exception {
         Path file = tempDir.resolve("config.properties");
-        Files.writeString(file, """
+        Files.writeString(
+                file,
+                """
                 link.ttl.hours=abc
                 link.default.max.clicks=-5
                 link.code.length=0
