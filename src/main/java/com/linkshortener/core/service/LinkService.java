@@ -89,6 +89,15 @@ public final class LinkService {
                 .orElseThrow(() -> new LinkNotFoundException(code));
     }
 
+    public List<Link> removeExpiredLinks() {
+        Instant now = clock.instant();
+        List<Link> expired = linkRepository.findAll().stream()
+                .filter(link -> link.isExpired(now))
+                .toList();
+        expired.forEach(link -> linkRepository.deleteByCode(link.code()));
+        return expired;
+    }
+
     private User resolveUser(UUID userId) {
         if (userId != null) {
             return userRepository.findById(userId)
