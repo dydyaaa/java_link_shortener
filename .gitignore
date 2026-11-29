@@ -14,7 +14,6 @@ target/
 
 .mvn/
 .gradle/
-gradle-wrapper.jar
 
 *.log
 *.tmp
