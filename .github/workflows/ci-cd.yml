@@ -32,3 +32,34 @@ jobs:
           path: build/distributions/link-shortener.zip
           if-no-files-found: error
           retention-days: 14
+
+  docker:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+      TAG: sha-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test image
+        run: |
+          docker build -t "$IMAGE:$TAG" .
+          bash smoke.sh "$IMAGE:$TAG"
+      - name: Log in to GHCR
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish and verify
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        run: |
+          docker push "$IMAGE:$TAG"
+          docker pull "$IMAGE:$TAG"
+          bash smoke.sh "$IMAGE:$TAG"
+          docker tag "$IMAGE:$TAG" "$IMAGE:latest"
+          docker push "$IMAGE:latest"
