@@ -45,3 +45,11 @@ tasks.named('test') {
         events 'passed', 'failed', 'skipped'
     }
 }
+
+distributions {
+    main {
+        contents {
+            from 'config.properties'
+        }
+    }
+}
